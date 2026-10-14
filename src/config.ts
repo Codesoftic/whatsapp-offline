@@ -6,8 +6,8 @@ dotenvConfig()
 export const APP_CONFIG = {
   port: Number(process.env.PORT || 3000),
   host: process.env.HOST || '0.0.0.0',
-  dataDir: resolve(process.cwd(), '.auth'),
-  exportDir: resolve(process.cwd(), 'exports'),
+  dataDir: process.env.DATA_DIR || (process.env.VERCEL ? resolve('/tmp', '.auth') : resolve(process.cwd(), '.auth')),
+  exportDir: process.env.EXPORT_DIR || (process.env.VERCEL ? resolve('/tmp', 'exports') : resolve(process.cwd(), 'exports')),
   defaultSessionId: process.env.SESSION_ID || 'default',
   defaultMinDelayMs: Number(process.env.DEFAULT_MIN_DELAY_MS || 3000),
   defaultMaxDelayMs: Number(process.env.DEFAULT_MAX_DELAY_MS || 6000),

@@ -1,0 +1,10 @@
+.auth
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+exports
+node_modules
+.git
+.env
+.env.*
+*.log

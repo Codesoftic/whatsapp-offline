@@ -1,6 +1,8 @@
 import express from 'express'
 import cors from 'cors'
 import { join } from 'node:path'
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { APP_CONFIG } from './config.js'
 import { SessionManager } from './sessionManager.js'
 import { BroadcastEngine } from './broadcast.js'
@@ -26,7 +28,10 @@ export function createServer(
   app.use(express.urlencoded({ extended: true, limit: '50mb' }))
 
   // Serve static files for the dashboard
-  app.use(express.static(join(process.cwd(), 'public')))
+  const publicDir = existsSync(join(process.cwd(), 'public'))
+    ? join(process.cwd(), 'public')
+    : fileURLToPath(new URL('../public', import.meta.url))
+  app.use(express.static(publicDir))
 
   // Server-Sent Events (SSE) subscribers
   const sseClients: Set<express.Response> = new Set()
@@ -70,6 +75,15 @@ export function createServer(
 
     req.on('close', () => {
       sseClients.delete(res)
+    })
+  })
+
+  // Health check endpoint
+  app.get('/api/health', (req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'WhatsApp Automation Toolkit',
+      timestamp: new Date().toISOString()
     })
   })
 
@@ -365,3 +379,21 @@ export function createServer(
 
   return app
 }
+
+// Default export for serverless / Vercel Express runtime
+let serverlessAppInstance: express.Express | null = null
+
+export function getServerlessApp(): express.Express {
+  if (!serverlessAppInstance) {
+    const sessionManager = new SessionManager()
+    const broadcastEngine = new BroadcastEngine()
+    const warmer = new WhatsAppWarmer()
+    const licenseController = new LicenseController()
+    serverlessAppInstance = createServer(sessionManager, broadcastEngine, warmer, licenseController)
+  }
+  return serverlessAppInstance
+}
+
+const serverlessApp = getServerlessApp()
+export default serverlessApp
+
