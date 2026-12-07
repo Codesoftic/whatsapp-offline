@@ -1,4 +1,4 @@
-# ⚡ ZAPO WhatsApp Automation & Marketing Suite
+r# ⚡ ZAPO WhatsApp Automation & Marketing Suite
 
 A high-performance WhatsApp Web automation and marketing toolkit built on top of [**`zapo-js`**](https://github.com/vinikjkkj/zapo) (TypeScript implementation of the WhatsApp multi-device protocol).
 
